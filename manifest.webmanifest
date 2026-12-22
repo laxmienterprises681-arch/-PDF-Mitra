@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "PDF Mitra - All-in-One PDF Assistant",
+  "short_name": "PDF Mitra",
+  "description": "Private PDF tools to view, merge, split, compress, convert and sign PDFs.",
+  "lang": "en-IN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6fc",
+  "theme_color": "#2457e8",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
