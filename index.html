@@ -20,7 +20,7 @@ h2{font-size:19px;margin:14px 2px}.grid{display:grid;grid-template-columns:repea
 .tool .emoji{font-size:30px}.tool h3{font-size:15px;margin:9px 0 5px}.tool p,.muted{font-size:12px;color:var(--muted);line-height:1.5}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin-top:18px}
 .row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.hide{display:none!important}
-#viewer{display:grid;gap:14px;margin-top:14px}#viewer canvas{max-width:100%;height:auto!important;margin:auto;background:white;box-shadow:0 5px 20px #0002}
+#viewer{display:grid;gap:14px;margin-top:14px}.viewerbar{position:sticky;top:8px;z-index:2;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px;background:var(--card);border:1px solid var(--line);border-radius:13px}.viewerbar button{padding:9px 13px}.pagewrap{overflow:auto;background:#e9edf6;border-radius:12px;padding:10px;max-width:100%}.pagewrap canvas{display:block;max-width:none;height:auto!important;margin:0 auto;background:white;box-shadow:0 5px 20px #0002}.pagehint{font-size:12px;color:var(--muted);text-align:center;margin:0}
 #status{background:var(--soft);border-radius:11px;padding:12px;margin-top:12px;font-size:13px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
 .modal{display:none;position:fixed;inset:0;background:#0009;z-index:5;align-items:flex-end;justify-content:center}.modal.show{display:flex}.sheet{background:var(--card);color:var(--ink);border-radius:20px 20px 0 0;padding:18px;width:100%;max-width:600px}
@@ -59,7 +59,29 @@ function renderHist(){let a=JSON.parse(localStorage.getItem('pdfmitra-history')|
 function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function download(b,n,type='application/pdf'){let u=URL.createObjectURL(new Blob([b],{type})),a=document.createElement('a');a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),2500)}
 function picker(multi,accept='.pdf,application/pdf'){let x=document.createElement('input');x.type='file';x.multiple=multi;x.accept=accept;x.className='field';return x}
-async function drawPdf(data){let p=await pdfjsLib.getDocument({data:data.slice(0)}).promise;$('viewer').innerHTML='<p class="muted">'+p.numPages+' page(s)</p>';for(let i=1;i<=p.numPages;i++){let page=await p.getPage(i),v=page.getViewport({scale:Math.min(1.35,innerWidth/650)}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;$('viewer').append(c);await page.render({canvasContext:c.getContext('2d'),viewport:v}).promise}status('PDF opened successfully.')}
+let activePdf=null,viewerZoom=1,viewerBaseScale=1;
+async function drawPdf(data){
+  const p=await pdfjsLib.getDocument({data:data.slice(0)}).promise;activePdf=p;viewerZoom=1;
+  const host=$('viewer');host.innerHTML='';
+  const bar=document.createElement('div');bar.className='viewerbar';bar.innerHTML='<button type="button" class="secondary" id="zoomOut" aria-label="Zoom out">−</button><b id="zoomLabel">100%</b><button type="button" class="secondary" id="zoomIn" aria-label="Zoom in">＋</button><button type="button" class="secondary" id="fitWidth">Fit width</button>';
+  const hint=document.createElement('p');hint.className='pagehint';hint.textContent=p.numPages+' page(s) · Use zoom buttons for sharper reading';
+  const pages=document.createElement('div');pages.id='pdfPages';pages.style.display='grid';pages.style.gap='14px';host.append(bar,hint,pages);
+  const first=await p.getPage(1);const base=first.getViewport({scale:1});viewerBaseScale=Math.max(.25,(Math.min(host.clientWidth||innerWidth,innerWidth-40)-20)/base.width);
+  const renderAll=async()=>{
+    $('zoomLabel').textContent=Math.round(viewerZoom*100)+'%';pages.innerHTML='';
+    const dpr=Math.min(3,Math.max(2,window.devicePixelRatio||1));
+    for(let i=1;i<=p.numPages;i++){
+      const page=await p.getPage(i),scale=viewerBaseScale*viewerZoom,viewport=page.getViewport({scale});
+      const wrap=document.createElement('div');wrap.className='pagewrap';
+      const c=document.createElement('canvas');c.width=Math.ceil(viewport.width*dpr);c.height=Math.ceil(viewport.height*dpr);c.style.width=viewport.width+'px';c.style.height=viewport.height+'px';wrap.append(c);pages.append(wrap);
+      await page.render({canvasContext:c.getContext('2d',{alpha:false}),viewport,transform:[dpr,0,0,dpr,0,0],intent:'display'}).promise;
+    }
+  };
+  $('zoomOut').onclick=()=>{viewerZoom=Math.max(.6,+(viewerZoom-.2).toFixed(2));renderAll()};
+  $('zoomIn').onclick=()=>{viewerZoom=Math.min(2.6,+(viewerZoom+.2).toFixed(2));renderAll()};
+  $('fitWidth').onclick=()=>{viewerZoom=1;renderAll()};
+  await renderAll();status('PDF opened in high-resolution mode. Use Fit width or zoom controls to read small text clearly.');
+}
 function parsePages(s,total){let z=new Set();s.split(',').forEach(t=>{t=t.trim();if(/^\d+$/.test(t)){let n=+t;if(n>0&&n<=total)z.add(n)}else{let m=t.match(/^(\d+)\s*-\s*(\d+)$/);if(m&&+m[1]>=1&&+m[2]<=total&&+m[1]<=+m[2])for(let n=+m[1];n<=+m[2];n++)z.add(n)}});return [...z].sort((a,b)=>a-b)}
 function setTool(t){$('work').classList.remove('hide');$('title').textContent=names[t];$('body').innerHTML='';$('status').classList.add('hide');let b=$('body');
 if(['viewer','edit','sign'].includes(t)){b.innerHTML='<p class="muted">Choose a PDF from your device. The original file will not be changed.</p><label>Select PDF</label><div id="slot"></div><div id="actions"></div><div id="viewer"></div>';let f=picker(false);$('slot').append(f);f.onchange=async()=>{if(!f.files[0])return;pdfFile=f.files[0];bytes=await pdfFile.arrayBuffer();hist(pdfFile.name,names[t]);await drawPdf(bytes);if(t!=='viewer'){$('actions').innerHTML='<div class="row"><button id="addText">Add text</button><button id="addSign">Add signature</button><button class="secondary" id="save">Download edited PDF</button></div><p class="muted">Edits are added to the first page of a downloaded copy.</p>';$('addText').onclick=addText;$('addSign').onclick=()=>openSign();$('save').onclick=()=>{download(bytes,'pdf-mitra-edited.pdf');hist('pdf-mitra-edited.pdf','Edited PDF')}}}}
