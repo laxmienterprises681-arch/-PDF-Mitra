@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2457e8">
+<title>PDF Mitra</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#f5f7fc;color:#17213b;
+}
+header{
+ background:#2457e8;color:white;
+ padding:25px 20px 35px;
+ border-radius:0 0 25px 25px;
+}
+header h1{margin:0;font-size:27px}
+header p{margin-bottom:0;color:#e0e8ff}
+.container{padding:20px}
+.search{
+ width:100%;padding:15px;border:0;
+ border-radius:12px;margin-bottom:22px;
+ font-size:16px;
+}
+h2{font-size:20px}
+.grid{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:14px;
+}
+.tool{
+ background:white;padding:20px 12px;
+ border-radius:16px;text-align:center;
+ box-shadow:0 3px 12px #0000000c;
+ cursor:pointer;
+}
+.tool .emoji{font-size:30px}
+.tool h3{font-size:15px;margin-bottom:5px}
+.tool p{font-size:12px;color:#778099}
+.upload{
+ background:#eaf0ff;padding:20px;
+ border:2px dashed #2457e8;
+ border-radius:15px;text-align:center;
+ margin-top:20px;
+}
+button{
+ background:#2457e8;color:white;
+ border:0;padding:13px 20px;
+ border-radius:10px;font-size:15px;
+}
+input[type=file]{max-width:100%}
+#preview{width:100%;height:450px;margin-top:15px}
+footer{text-align:center;padding:25px;color:#888}
+</style>
+</head>
+<body>
+<header>
+<h1>📄 PDF Mitra</h1>
+<p>Your All-in-One PDF Assistant</p>
+</header>
+
+<div class="container">
+<input class="search" placeholder="🔍 Search PDF tools...">
+
+<h2>All PDF Tools</h2>
+<div class="grid">
+<div class="tool" onclick="upload()"><div class="emoji">📖</div><h3>PDF Viewer</h3><p>Read PDF files</p></div>
+<div class="tool" onclick="msg('Merge PDF')"><div class="emoji">📑</div><h3>Merge PDF</h3><p>Combine files</p></div>
+<div class="tool" onclick="msg('Split PDF')"><div class="emoji">✂️</div><h3>Split PDF</h3><p>Separate pages</p></div>
+<div class="tool" onclick="msg('Compress PDF')"><div class="emoji">🗜️</div><h3>Compress PDF</h3><p>Reduce file size</p></div>
+<div class="tool" onclick="msg('PDF Editor')"><div class="emoji">✍️</div><h3>PDF Editor</h3><p>Edit documents</p></div>
+<div class="tool" onclick="msg('Image to PDF')"><div class="emoji">🖼️</div><h3>Image to PDF</h3><p>Convert images</p></div>
+<div class="tool" onclick="msg('PDF to Word')"><div class="emoji">📝</div><h3>PDF to Word</h3><p>Convert documents</p></div>
+<div class="tool" onclick="msg('E-Signature')"><div class="emoji">🖊️</div><h3>E-Signature</h3><p>Sign documents</p></div>
+</div>
+
+<div class="upload">
+<h3>Open Your PDF</h3>
+<input type="file" id="file" accept=".pdf,application/pdf">
+</div>
+<iframe id="preview" style="display:none"></iframe>
+</div>
+
+<footer>© 2026 PDF Mitra | Made with ❤️</footer>
+
+<script>
+function upload(){
+ document.getElementById('file').click();
+}
+function msg(name){
+ alert(name+' feature will be activated in the next development step.');
+}
+document.getElementById('file').onchange=function(){
+ const f=this.files[0];
+ if(f){
+ const url=URL.createObjectURL(f);
+ const p=document.getElementById('preview');
+ p.src=url;
+ p.style.display='block';
+ }
+}
+</script>
+</body>
+</html>
