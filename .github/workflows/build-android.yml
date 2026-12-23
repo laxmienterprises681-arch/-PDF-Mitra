@@ -17,7 +17,7 @@ jobs:
 
       - name: Extract Android project ZIP
         run: |
-          unzip -o PDF-Mitra-Android-Project.zip -d /tmp/pdfmitra
+          unzip -o PDF-Mitra-Android-Project-FIXED.zip -d /tmp/pdfmitra
           mkdir -p android
           cp -R /tmp/pdfmitra/PDF-Mitra-Android/. android/
       - name: Set up Java
